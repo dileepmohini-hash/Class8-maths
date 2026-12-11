@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maths Master — Class 8</title>
+<style>
+:root{--blue:#174a91;--pale:#eef4ff;--ink:#17243a;--muted:#607087;--line:#dce4ef}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f5f7fb;color:var(--ink)}
+header{background:linear-gradient(135deg,#173f83,#2868b8);color:white;padding:26px 18px;text-align:center}
+header h1{margin:0;font-size:clamp(25px,5vw,38px)}header p{margin:7px 0 0;color:#e1ecff}
+main{max-width:900px;margin:20px auto;padding:0 14px 36px}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #173f830b}
+label{font-weight:650;display:block;margin-bottom:8px}
+select,button{font:inherit;border-radius:10px;padding:11px 13px}
+select{width:100%;border:1px solid #b9c7da;background:white;color:var(--ink)}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:14px}
+button{border:1px solid var(--line);background:white;color:var(--ink);cursor:pointer}
+button.active,button.primary{background:var(--blue);border-color:var(--blue);color:white}
+button:disabled{opacity:.45;cursor:not-allowed}
+.content{line-height:1.65}.content li{margin:8px 0}.formula{background:var(--pale);padding:10px 12px;border-radius:9px;margin:8px 0;font-weight:600}
+.question{font-size:1.12rem;font-weight:700;margin:12px 0}
+.option{display:block;padding:10px;border:1px solid var(--line);border-radius:9px;margin:8px 0;cursor:pointer}
+.option input{margin-right:9px}
+.feedback{padding:10px;border-radius:9px;margin:12px 0;background:#eef7ef}
+.feedback.bad{background:#fff0f0}
+.small{color:var(--muted);font-size:.9rem}
+.chapter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.chapter-grid button{text-align:left}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:15px}
+</style>
+</head>
+<body>
+<header><h1>📐 MATHS MASTER</h1><p>CLASS 8 · Learn · Practice · Test</p></header>
+<main>
+<section class="panel">
+<label for="chapter">Choose a chapter</label>
+<select id="chapter"></select>
+<div class="tabs" id="tabs"></div>
+</section>
+<section class="panel" id="lesson" aria-live="polite"></section>
+<section class="panel">
+<h2 style="margin-top:0">All 12 chapters</h2>
+<div class="chapter-grid" id="chapterGrid"></div>
+</section>
+</main>
+<footer>Class 8 Maths learning app · Works offline in your browser</footer>
+<script>
+const data = [
+{name:"Introduction to Graphs",notes:["A graph is a visual representation of information.","The horizontal axis is called the X-axis.","The vertical axis is called the Y-axis.","The point where both axes meet is the origin (0,0).","An ordered pair is written as (x,y)."],formulas:["Coordinates = (x, y)","Origin = (0, 0)","Horizontal axis = X-axis","Vertical axis = Y-axis"],example:"Plot the point (3,2). Move 3 units right and 2 units up from the origin.",answer:"The point is (3,2).",qs:[["What is the horizontal axis called?",["X-axis","Y-axis","Origin","Scale"],0],["What are the coordinates of the origin?",["(1,1)","(0,0)","(0,1)","(1,0)"],1]]},
+{name:"Factorisation",notes:["Factorisation means expressing an algebraic expression as a product of factors.","Common factors can be taken outside brackets.","Use identities to factorise expressions.","Always check by multiplying the factors."],formulas:["ab + ac = a(b+c)","a² − b² = (a−b)(a+b)","a² + 2ab + b² = (a+b)²","a² − 2ab + b² = (a−b)²"],example:"Factorise 6x + 12. Take the common factor 6.",answer:"6(x + 2)",qs:[["Factorise 4x + 8.",["4(x+2)","4(x+8)","2(x+4)","x+8"],0],["a² − b² equals:",["(a−b)²","(a+b)²","(a−b)(a+b)","a²+b²"],2]]},
+{name:"Direct and Inverse Proportions",notes:["In direct proportion, when one quantity increases, the other increases in the same ratio.","In inverse proportion, when one quantity increases, the other decreases.","Examples include cost and number of items for direct proportion, and workers and time for inverse proportion."],formulas:["Direct proportion: y/x = k","y = kx","Inverse proportion: xy = k","y = k/x"],example:"If 2 pens cost ₹20, find the cost of 5 pens. One pen costs ₹10.",answer:"5 × ₹10 = ₹50",qs:[["If 3 books cost ₹60, what do 6 books cost?",["₹60","₹100","₹120","₹180"],2],["If workers increase, working time for the same work generally:",["Increases","Decreases","Stays double","Becomes zero"],1]]},
+{name:"Exponents and Powers",notes:["An exponent tells how many times a number is multiplied by itself.","The base is the number being multiplied.","A power is written using a base and exponent.","Powers of 10 are useful for writing very large and small numbers."],formulas:["aᵐ × aⁿ = aᵐ⁺ⁿ","aᵐ ÷ aⁿ = aᵐ⁻ⁿ","(aᵐ)ⁿ = aᵐⁿ","a⁰ = 1 (a ≠ 0)","a⁻ⁿ = 1/aⁿ"],example:"Simplify 2³ × 2². Add the exponents: 2⁵.",answer:"2⁵ = 32",qs:[["2³ equals:",["6","8","9","12"],1],["a² × a³ equals:",["a⁶","a⁵","a¹","a"],1]]},
+{name:"Graphs",notes:["Graphs show the relationship between two quantities.","A line graph shows changes over time.","A bar graph compares different categories.","Choose a suitable scale before plotting points.","Label both axes clearly."],formulas:["Coordinates = (x, y)","Slope = change in y / change in x","Scale intervals must be equal"],example:"Plot (1,2), (2,4) and (3,6). These points lie on a straight line.",answer:"The graph represents y = 2x.",qs:[["Which graph is useful for showing changes over time?",["Pie chart","Line graph","Pictograph","Table only"],1],["The point (4,3) means:",["x=3, y=4","x=4, y=3","x=4, y=4","x=3, y=3"],1]]},
+{name:"Mensuration",notes:["Mensuration deals with measurement of length, area and volume.","Perimeter is the total boundary length.","Area measures the surface covered.","Volume measures the space occupied by a solid."],formulas:["Rectangle area = l × b","Square area = a²","Rectangle perimeter = 2(l+b)","Cube volume = a³","Cuboid volume = l × b × h","Cylinder volume = πr²h"],example:"Find the area of a rectangle of length 8 cm and breadth 5 cm.",answer:"Area = 8 × 5 = 40 cm²",qs:[["Area of a rectangle is:",["l+b","2(l+b)","l×b","l×b×h"],2],["Volume of a cube is:",["a²","4a","a³","6a²"],2]]},
+{name:"Algebraic Expressions",notes:["An algebraic expression contains variables, constants and operations.","A term is a part of an expression separated by + or − signs.","Like terms have the same variables with the same powers.","Unlike terms cannot be combined directly."],formulas:["ax + bx = (a+b)x","a(b+c) = ab+ac","(a+b)² = a²+2ab+b²","(a−b)² = a²−2ab+b²"],example:"Simplify 3x + 5x + 2.",answer:"8x + 2",qs:[["Which are like terms?",["2x and 3x","2x and 2y","x and x²","3a and 3b"],0],["Simplify 4a + 2a.",["6","8a","6a","2a"],2]]},
+{name:"Comparing Quantities",notes:["Comparing quantities involves percentages, profit, loss and interest.","Percentage means out of 100.","Profit occurs when selling price is greater than cost price.","Loss occurs when selling price is less than cost price."],formulas:["Percentage = (Part/Whole) × 100","Profit = SP − CP","Loss = CP − SP","Profit % = Profit/CP × 100","Simple Interest = (P×R×T)/100"],example:"A book costs ₹100 and is sold for ₹120. Find the profit percentage.",answer:"Profit = ₹20; profit % = 20%.",qs:[["25% of 200 is:",["25","40","50","75"],2],["Profit is equal to:",["CP−SP","SP−CP","CP+SP","SP×CP"],1]]},
+{name:"Squares and Square Roots",notes:["The square of a number is the product of the number with itself.","The square root is the number which, when multiplied by itself, gives the original number.","Perfect squares have whole-number square roots.","A number ending in 2, 3, 7 or 8 cannot be a perfect square."],formulas:["a² = a × a","√(a²) = a (for a ≥ 0)","1²=1, 2²=4, 3²=9","√144 = 12"],example:"Find the square root of 225. Since 15 × 15 = 225.",answer:"√225 = 15",qs:[["Square of 12 is:",["124","144","122","24"],1],["√169 is:",["11","12","13","14"],2]]},
+{name:"Cubes and Cube Roots",notes:["The cube of a number is the product of three equal factors.","Cube root is the number whose cube gives the original number.","Perfect cubes include 1, 8, 27, 64 and 125."],formulas:["a³ = a × a × a","∛(a³) = a","2³ = 8","3³ = 27","4³ = 64"],example:"Find the cube root of 216. Since 6 × 6 × 6 = 216.",answer:"∛216 = 6",qs:[["Cube of 5 is:",["15","25","125","100"],2],["∛64 is:",["2","3","4","8"],2]]},
+{name:"Rational Numbers",notes:["A rational number can be written in the form p/q, where p and q are integers and q is not zero.","Rational numbers include integers, fractions and terminating or recurring decimals.","Equivalent rational numbers have the same value.","Rational numbers can be represented on a number line."],formulas:["p/q, q ≠ 0","a/b + c/d = (ad+bc)/bd","a/b × c/d = ac/bd","a/b ÷ c/d = ad/bc (c ≠ 0)"],example:"Add 1/2 + 1/4. Take denominator 4.",answer:"2/4 + 1/4 = 3/4",qs:[["Which is a rational number?",["√2","π","3/4","√3"],2],["The additive inverse of 5/7 is:",["5/7","−5/7","7/5","−7/5"],1]]},
+{name:"Data Handling",notes:["Data is a collection of information.","A bar graph represents data using bars.","A pie chart shows data as parts of a circle.","The mean is the average of the observations.","The median is the middle value after arranging data."],formulas:["Mean = Sum of observations / Number of observations","Median = Middle observation (ordered data)","Mode = Most frequent observation","Pie chart angle = (Value/Total) × 360°"],example:"Find the mean of 2, 4, 6 and 8.",answer:"Mean = (2+4+6+8)/4 = 5",qs:[["Mean of 2, 4, 6 is:",["3","4","5","6"],1],["The most frequent value is called:",["Mean","Median","Mode","Range"],2]]}
+];
+let selected=0,section="Notes",qi=0,score=0,chosen=null,checked=false,done=false;
+const $=id=>document.getElementById(id);
+const chapter=$("chapter"),tabs=$("tabs"),lesson=$("lesson");
+data.forEach((d,i)=>{let o=document.createElement("option");o.value=i;o.textContent=(i+1)+". "+d.name;chapter.append(o)});
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function reset(){qi=0;score=0;chosen=null;checked=false;done=false;render()}
+function setSection(s){section=s;reset()}
+function render(){
+ tabs.innerHTML="";
+ ["Notes","Formulas","Solved Examples","MCQ Practice","Chapter Test"].forEach(s=>{let b=document.createElement("button");b.textContent=s;b.className=section===s?"active":"";b.onclick=()=>setSection(s);tabs.append(b)});
+ const d=data[selected];let out=`<h2>${escapeHtml(d.name)}</h2>`;
+ if(section==="Notes")out+=`<ul>${d.notes.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul>`;
+ if(section==="Formulas")out+=d.formulas.map(x=>`<div class="formula">${escapeHtml(x)} <button style="float:right;padding:4px 8px" onclick="navigator.clipboard?.writeText(${JSON.stringify(x)})">Copy</button></div>`).join("");
+ if(section==="Solved Examples")out+=`<h3>Question</h3><p>${escapeHtml(d.example)}</p><h3>Solution / Answer</h3><div class="formula">${escapeHtml(d.answer)}</div>`;
+ if(section==="MCQ Practice"||section==="Chapter Test"){
+  if(done){out+=`<div class="feedback"><h2>Test completed!</h2><h1>${score} / ${d.qs.length}</h1><p>You answered ${score} correctly.</p><button class="primary" onclick="reset()">Retake test</button></div>`}
+  else {let q=d.qs[qi];out+=`<p class="small">Question ${qi+1} of ${d.qs.length} · Score: ${score}</p><div class="question">${escapeHtml(q[0])}</div>`;
+   q[1].forEach((op,i)=>{out+=`<label class="option"><input type="radio" name="answer" value="${i}" ${chosen===i?"checked":""} ${checked?"disabled":""}>${String.fromCharCode(65+i)}. ${escapeHtml(op)}</label>`});
+   if(checked)out+=chosen===q[2]?`<div class="feedback">Correct answer!</div>`:`<div class="feedback bad">Not quite. Correct answer: <b>${escapeHtml(q[1][q[2]])}</b></div>`;
+   if(!checked)out+=`<button class="primary" ${chosen===null?"disabled":""} onclick="checkAnswer()">Check answer</button>`;
+   else out+=`<button class="primary" onclick="nextQuestion()">${qi<d.qs.length-1?"Next question →":"Finish test"}</button>`;
+  }
+ }
+ lesson.innerHTML=out;
+ lesson.querySelectorAll('input[name="answer"]').forEach(el=>el.addEventListener("change",()=>{chosen=Number(el.value);let b=lesson.querySelector("button.primary");if(b)b.disabled=false}));
+}
+function checkAnswer(){if(chosen===null)return;checked=true;if(chosen===data[selected].qs[qi][2])score++;render()}
+function nextQuestion(){if(qi<data[selected].qs.length-1){qi++;chosen=null;checked=false}else done=true;render()}
+chapter.addEventListener("change",()=>{selected=Number(chapter.value);reset()});
+$("chapterGrid").innerHTML=data.map((d,i)=>`<button onclick="selectChapter(${i})">${i+1}. ${escapeHtml(d.name)}</button>`).join("");
+function selectChapter(i){selected=i;chapter.value=i;setSection("Notes");window.scrollTo({top:0,behavior:"smooth"})}
+render();
+</script>
+</body>
+</html>
